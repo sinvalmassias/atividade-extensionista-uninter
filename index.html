@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Jogo de Matemática</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #006c93, #0f476b);
+        height: 100vh;
+        color: #fff;
+        overflow-x: hidden;
+    }
+
+    .tela {
+        display: none;
+        text-align: center;
+        padding-top: 60px;
+        animation: fadeIn 0.7s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2 {
+        margin-bottom: 20px;
+        text-shadow: 1px 1px 3px black;
+    }
+
+    input {
+        padding: 12px;
+        border-radius: 8px;
+        border: 0;
+        width: 260px;
+        font-size: 18px;
+        margin-top: 10px;
+    }
+
+    .btn {
+        display: block;
+        margin: 20px auto;
+        padding: 20px;
+        width: 260px;
+        font-size: 22px;
+        border: none;
+        background: #ffcc00;
+        color: #333;
+        cursor: pointer;
+        border-radius: 12px;
+        transition: transform 0.2s, background 0.3s;
+        font-weight: bold;
+    }
+
+    .btn:hover {
+        background: #ffdb4d;
+        transform: scale(1.05);
+    }
+
+    .ranking {
+        background: rgba(255,255,255,0.15);
+        width: 350px;
+        padding: 15px;
+        margin: 20px auto;
+        border-radius: 10px;
+        backdrop-filter: blur(6px);
+    }
+
+    .ranking li {
+        text-align: left;
+        padding: 6px;
+        font-size: 18px;
+        border-bottom: 1px solid rgba(255,255,255,0.3);
+    }
+</style>
+</head>
+<body>
+
+<!-- SONS -->
+<audio id="somAcerto" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="somErro" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+
+<!-- TELA 1 - BEM-VINDO -->
+<div id="tela1" class="tela" style="display: block;">
+    <h1>Sejam Bem-vindos</h1>
+    <h3>Digite seu nome:</h3>
+    <input type="text" id="nomeJogador" placeholder="Seu nome">
+    <button class="btn" onclick="iniciar()">Iniciar</button>
+
+    <h2>🏆 Ranking</h2>
+    <ul id="rankingLista" class="ranking"></ul>
+</div>
+
+<!-- TELA 2 - ESCOLHER OPERAÇÃO -->
+<div id="tela2" class="tela">
+    <h1>Escolha uma Operação</h1>
+    <button class="btn" onclick="escolherOperacao('+')">➕ Adição</button>
+    <button class="btn" onclick="escolherOperacao('-')">➖ Subtração</button>
+    <button class="btn" onclick="escolherOperacao('*')">✖ Multiplicação</button>
+    <button class="btn" onclick="escolherOperacao('/')">➗ Divisão</button>
+</div>
+
+<!-- TELA 3 - JOGO -->
+<div id="tela3" class="tela">
+    <h1 id="conta"></h1>
+    <input type="number" id="resposta" placeholder="Resposta">
+    <button class="btn" onclick="verificarResposta()">Confirmar</button>
+    <h2>Pontos: <span id="pontos"></span></h2>
+    <h3>Questão <span id="numeroQuestao"></span>/10</h3>
+</div>
+
+<!-- TELA 4 - FINAL -->
+<div id="tela4" class="tela">
+    <h1>🎉 Parabéns!</h1>
+    <h2 id="resultadoFinal"></h2>
+    <button class="btn" onclick="voltar()">Voltar</button>
+</div>
+
+<script>
+let nome = "";
+let operacao = "";
+let pontos = 0;
+let questaoAtual = 0;
+let numero1, numero2;
+let respostaCorreta;
+
+function mostrarTela(id) {
+    document.querySelectorAll(".tela").forEach(t => t.style.display = "none");
+    document.getElementById(id).style.display = "block";
+}
+
+function iniciar() {
+    nome = document.getElementById("nomeJogador").value;
+    if (nome.trim() === "") {
+        alert("Digite seu nome!");
+        return;
+    }
+    mostrarTela("tela2");
+}
+
+function escolherOperacao(op) {
+    operacao = op;
+    pontos = 0;
+    questaoAtual = 0;
+    novaConta();
+    mostrarTela("tela3");
+}
+
+function novaConta() {
+    questaoAtual++;
+    document.getElementById("numeroQuestao").innerText = questaoAtual;
+    document.getElementById("pontos").innerText = pontos;
+
+    numero1 = Math.floor(Math.random() * 10) + 1;
+    numero2 = Math.floor(Math.random() * 10) + 1;
+
+    if (operacao === "/") numero1 = numero1 * numero2;
+
+    respostaCorreta = eval(`${numero1} ${operacao} ${numero2}`);
+
+    document.getElementById("conta").innerText = `${numero1} ${operacao} ${numero2} = ?`;
+}
+
+function verificarResposta() {
+    let resp = Number(document.getElementById("resposta").value);
+    document.getElementById("resposta").value = "";
+
+    if (resp === respostaCorreta) {
+        pontos++;
+        document.getElementById("somAcerto").play();
+    } else {
+        document.getElementById("somErro").play();
+    }
+
+    if (questaoAtual === 10) finalizar();
+    else novaConta();
+}
+
+function finalizar() {
+    salvarRanking(nome, pontos);
+    mostrarRanking();
+    document.getElementById("resultadoFinal").innerText =
+        `${nome}, você fez ${pontos} pontos!`;
+    mostrarTela("tela4");
+}
+
+function voltar() {
+    mostrarTela("tela1");
+}
+
+function salvarRanking(nome, pontos) {
+    let ranking = JSON.parse(localStorage.getItem("ranking")) || [];
+    ranking.push({ nome, pontos });
+    ranking.sort((a, b) => b.pontos - a.pontos);
+    ranking = ranking.slice(0, 10); // mantém top 10
+    localStorage.setItem("ranking", JSON.stringify(ranking));
+}
+
+function mostrarRanking() {
+    let ranking = JSON.parse(localStorage.getItem("ranking")) || [];
+    let lista = document.getElementById("rankingLista");
+    lista.innerHTML = "";
+
+    ranking.forEach((item, i) => {
+        lista.innerHTML += `<li>🥇 ${i+1}. ${item.nome} — ${item.pontos} pts</li>`;
+    });
+}
+
+// Carrega ranking ao abrir
+mostrarRanking();
+</script>
+
+</body>
+</html>
